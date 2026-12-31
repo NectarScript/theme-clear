@@ -6,6 +6,23 @@ theme-clear puts one of 38 animated scenes behind your Claude Code conversations
 
 It's built on Anthropic's open-source [theme-examples](https://github.com/anthropics/claude-plugins-official) plugin. See [Credits and license](#credits-and-license).
 
+## Preview
+
+Four of the 38 scenes, exported straight from the plugin. They're animated SVGs, so they move here just as they do behind your chat.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/previews/snow-pines.svg" width="400" alt="Snow Pines: an ASCII pine forest at dusk with snow drifting down"><br><b>Snow Pines</b> · dark, the default</td>
+    <td align="center"><img src="docs/previews/dither-dunes-night.svg" width="400" alt="Dither Dunes Night: pale dotted dunes on umber under an ember sun"><br><b>Dither Dunes Night</b> · dark</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/previews/plotter-tide-night.svg" width="400" alt="Plotter Tide Night: pen-plotter tide lines in pale ink on blue-black paper"><br><b>Plotter Tide, Night</b> · dark</td>
+    <td align="center"><img src="docs/previews/paper-garden.svg" width="400" alt="Paper Garden: cut-paper leaves at the edges of a warm white sheet"><br><b>Paper Garden</b> · light</td>
+  </tr>
+</table>
+
+Run `/custom-theme list` to see all 38.
+
 ## Features
 
 - **38 animated scenes** for light and dark windows. 18 of them react to your pointer, and two have optional ambient sound.
