@@ -45,6 +45,10 @@ const SHOW_UNSHOWN = 'If none shows, this window may not draw them yet.'
 let showEnding: Timer | 'starting' | undefined
 let showCount = 0
 let previewEnding: Timer | undefined
+// theme-clear: re-reads the shared choice on a timer, so an open chat switches without waiting for its next message.
+// ponytail: polls one local store key every few seconds; switch to a store change event if the engine ever offers one.
+const FOLLOW_MS = 3000
+let following: Timer | undefined
 // The loader's scan reads this reference: both names are written as string literals.
 const choice = atom({ plugin: 'theme-clear', key: 'choice' } as const, {}, {
   shape: 'choice-1',
@@ -959,6 +963,9 @@ export const register: Register = on => {
         await showThenKeep($, shown)
       }
     })
+
+    following?.cancel()
+    following = $.clock.every(FOLLOW_MS, () => void quietly($, () => followChoice($)))
 
     return next(e)
   })

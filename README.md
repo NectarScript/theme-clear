@@ -27,7 +27,7 @@ Run `/custom-theme list` to see all 38.
 
 - **38 animated scenes** for light and dark windows. 18 of them react to your pointer, and two have optional ambient sound.
 - **True wallpaper:** no frosted-glass blur and no tint over the scene.
-- **One theme everywhere:** apply a theme once and every project and session uses it. Open chats switch at their next message.
+- **One theme everywhere:** apply a theme once and every project and session uses it. Open chats switch within a few seconds.
 - **Per-session override:** give a single chat its own theme, or none.
 - **Snow Pines by default** until you pick something else.
 - **Fireworks** over the theme when Claude says "merged", or on demand with `/fireworks`.
