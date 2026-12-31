@@ -12,6 +12,8 @@ export type ThemeChoice = {
   cardInBand?: boolean
   /** The placed card was put away: the hook that draws it passes until the command shows it again. */
   cardAway?: boolean
+  /** The newest placed card's id: each /custom-theme places a new card at the end, and only this one draws. */
+  cardId?: string
 }
 
 declare module 'claude-code' {

@@ -545,6 +545,7 @@ async function apply(
     await update($, choice, (was): ThemeChoice => ({
       cardInBand: was.cardInBand,
       cardAway: was.cardAway,
+      cardId: was.cardId,
       applied: id,
       scope: forProject ? 'project' : 'session',
     }))
@@ -981,9 +982,12 @@ export const register: Register = on => {
 
     if (name === '') {
       // A surface that draws no placed rows yet gets the card above the prompt.
-      const placed = await $.ui.place({ id: CARD })
+      // theme-clear: a fresh id each time, so the card lands at the end of the chat; place() with an id already
+      // used answers the row that stands, which may be far up the transcript (or in a part that was rewound).
+      const cardId = `${CARD}:${await $.clock.now()}`
+      const placed = await $.ui.place({ id: cardId })
 
-      await update($, choice, was => ({ ...was, cardInBand: !placed.isPlaced, cardAway: false }))
+      await update($, choice, was => ({ ...was, cardInBand: !placed.isPlaced, cardAway: false, cardId }))
 
       return { text: 'Pick a theme on the card.' }
     }
@@ -1096,11 +1100,16 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Placed' }, async ($, e, next) => {
-    if (e.props.plugin !== PLUGIN || e.props.id !== CARD) {
+    if (e.props.plugin !== PLUGIN) {
       return next(e)
     }
 
     const now = await read($, choice)
+
+    // Only the newest card draws; older ones pass and so draw nothing. A card placed before cardId existed keeps CARD.
+    if (e.props.id !== (now.cardId ?? CARD)) {
+      return next(e)
+    }
 
     // Put away: a placed row whose hook passes draws nothing.
     if (now.cardAway === true) {
