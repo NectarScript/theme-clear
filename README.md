@@ -1,0 +1,93 @@
+# theme-clear
+
+**Animated wallpapers for the Claude Code desktop app: clear backgrounds, with one theme shared by every chat.**
+
+theme-clear puts one of 38 animated scenes behind your Claude Code conversations, such as a pine forest in falling snow, a night reef, halftone dunes, pen-plotter tides or a koi pond. Anthropic's original theme plugin frosts and darkens the scene behind the chat. theme-clear draws it as a true wallpaper, with no blur and no dark veil, and applies your pick to every project and session at once.
+
+It's built on Anthropic's open-source [theme-examples](https://github.com/anthropics/claude-plugins-official) plugin. See [Credits and license](#credits-and-license).
+
+## Features
+
+- **38 animated scenes** for light and dark windows. 18 of them react to your pointer, and two have optional ambient sound.
+- **True wallpaper:** no frosted-glass blur and no tint over the scene.
+- **One theme everywhere:** apply a theme once and every project and session uses it. Open chats switch at their next message.
+- **Per-session override:** give a single chat its own theme, or none.
+- **Snow Pines by default** until you pick something else.
+- **Fireworks** over the theme when Claude says "merged", or on demand with `/fireworks`.
+
+## Requirements
+
+- The **Claude desktop app** (Code tab). Backdrops are drawn by the desktop and mobile apps; a terminal session loads the plugin but shows no scene.
+- A recent version of Claude Code that supports hooks-module plugins.
+
+## Install
+
+**In the desktop app:** click **+** next to the message box, then **Plugins** → **Add marketplace**, enter `NectarScript/theme-clear`, then **Add plugin**.
+
+**From a terminal session:**
+
+```
+/plugin install theme-clear --marketplace NectarScript/theme-clear
+```
+
+Answer `y` to *Add marketplace?*, then press Enter to install for your user, which covers all sessions.
+
+**From a shell:**
+
+```
+claude plugin install theme-clear --marketplace NectarScript/theme-clear
+```
+
+> If Anthropic's **theme-examples** plugin is installed, remove it first: both plugins use the `/custom-theme` and `/fireworks` commands.
+
+## Usage
+
+A theme appears once a session is running, so send a message in a new chat first.
+
+| Command | What it does |
+| --- | --- |
+| `/custom-theme` | Opens the picker card. **Apply** sets the theme for all chats, **This session** for this chat only, **Preview** shows it for 20 seconds. |
+| `/custom-theme <name>` | Applies a theme to all chats, e.g. `/custom-theme snow-pines`. |
+| `/custom-theme <name> session` | Applies a theme to this chat only. |
+| `/custom-theme list` | Lists all 38 theme names. |
+| `/custom-theme off` | Turns themes off everywhere. |
+| `/custom-theme off session` | Turns the theme off for this chat only. |
+| `/fireworks` | Sets off a short fireworks show. `/fireworks auto off` stops the automatic "merged" show. |
+
+### Performance tip
+
+Scenes vary a lot in weight. Light ones such as `aurora`, `ember`, `deep-water`, `snow-pines`, `blueprint`, `vector-range`, `braille-stars`, `paper-garden` and `plotter-tide` switch quickly and animate smoothly. Heavy ones such as `dither-dunes` and `halftone-dawn` run hundreds of animations and can lag on slower machines.
+
+## Changes from the original
+
+theme-clear is a modified copy of Anthropic's theme-examples v0.6.0. The scenes, sounds, shaders, fireworks and picker are unchanged. What changed:
+
+| Area | theme-examples | theme-clear |
+| --- | --- | --- |
+| Glass over the scene | Blur 7–22 pt, tint at 30–60% opacity | Blur 0, opacity 0 on every theme and on the fireworks |
+| Saved choice | One per project, keyed on the project folder | One global choice for every project and session |
+| Default | No theme | Snow Pines |
+| `/custom-theme <name>` scope words | `session`, `project` | `session`, plus `all` / `project` for everywhere |
+| Project detection | `hooks/project-key.ts`, which walks git worktrees | Removed, since it's not needed with a global choice |
+| Plugin name | `theme-examples` | `theme-clear` |
+
+The modified code files, `hooks/register.tsx`, `hooks/themes.ts` and `hooks/fireworks.ts`, carry a notice at the top. `.claude-plugin/plugin.json` and `types/index.d.ts` changed only to rename the plugin.
+
+## Privacy
+
+theme-clear sends nothing anywhere. It stores the name of your chosen theme, the per-session choices of up to 200 recent sessions, and whether automatic fireworks are off, all in Claude Code's local plugin store. It reads one environment variable, the desktop app's session id, so it can tell chats apart. To trigger fireworks, it checks Claude's replies for the word "merged" and keeps nothing from them.
+
+## Development
+
+```
+claude plugin validate .
+```
+
+The scenes live in `hooks/scenes/`, the theme table (including each theme's glass) in `hooks/themes.ts`, and the commands and choice logic in `hooks/register.tsx`.
+
+## Credits and license
+
+- Original plugin: **theme-examples** by [Anthropic](https://www.anthropic.com), from [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official). All scenes, sounds and shaders are Anthropic's work.
+- Modifications: **NectarScript**.
+
+Licensed under the [Apache License 2.0](LICENSE), the same license as the original.

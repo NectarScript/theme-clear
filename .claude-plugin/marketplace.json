@@ -1,0 +1,5 @@
+{
+  "name": "theme-clear",
+  "owner": { "name": "NectarScript" },
+  "plugins": [{ "name": "theme-clear", "source": "./" }]
+}
