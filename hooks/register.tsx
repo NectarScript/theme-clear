@@ -991,10 +991,14 @@ export const register: Register = on => {
       // A surface that draws no placed rows yet gets the card above the prompt.
       // theme-clear: a fresh id each time, so the card lands at the end of the chat; place() with an id already
       // used answers the row that stands, which may be far up the transcript (or in a part that was rewound).
-      const cardId = `${CARD}:${await $.clock.now()}`
+      // The id is kept first, so the row's first drawing already finds it as the newest card.
+      const cardId = `${CARD}-${await $.clock.now()}`
+
+      await update($, choice, was => ({ ...was, cardAway: false, cardId }))
+
       const placed = await $.ui.place({ id: cardId })
 
-      await update($, choice, was => ({ ...was, cardInBand: !placed.isPlaced, cardAway: false, cardId }))
+      await update($, choice, was => ({ ...was, cardInBand: !placed.isPlaced }))
 
       return { text: 'Pick a theme on the card.' }
     }

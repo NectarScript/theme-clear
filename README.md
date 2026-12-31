@@ -98,6 +98,7 @@ theme-clear sends nothing anywhere. It stores the name of your chosen theme, the
 
 ```
 claude plugin validate .
+claude plugin test .
 ```
 
 The scenes live in `hooks/scenes/`, the theme table (including each theme's glass) in `hooks/themes.ts`, and the commands and choice logic in `hooks/register.tsx`.
