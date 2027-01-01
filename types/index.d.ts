@@ -16,6 +16,9 @@ export type ThemeChoice = {
   cardId?: string
   /** How clear the glass over the scene is, shared by every chat: the card marks it. Absent, clear. */
   clarity?: 'clear' | 'tint' | 'frosted'
+  /** Whether day/night is on, shared by every chat: the card marks it. Absent, off. */
+  /** Whether day/night is on, shared by every chat: the card marks it. Absent, off. */
+  dayNight?: boolean
 }
 
 declare module 'claude-code' {

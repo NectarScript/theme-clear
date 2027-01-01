@@ -442,6 +442,54 @@ async function setClarity($: EngineInterface, level: Clarity): Promise<void> {
   await redraw($)
 }
 
+// theme-clear: day/night, one setting for every chat. Where on, a theme with a twin shows its dark-window version at
+// night and its light-window version by day; a theme with no twin shows as it is.
+// ponytail: fixed local hours, a setting for them (or sunset by location) if someone asks.
+const DAY_NIGHT_KEY = 'daynight'
+const NIGHT_FROM = 19
+const DAY_FROM = 7
+// The kind of window the clock wants now, or none while day/night is off; followDayNight brings this in line.
+let timeWindow: Theme['window'] | undefined
+
+/** The theme to draw for `theme` at this hour: its twin where day/night wants the other kind of window. */
+function forTime(theme: Theme): Theme {
+  if (timeWindow === undefined || theme.window === timeWindow) {
+    return theme
+  }
+
+  const twin = themeOf(theme.twin)
+
+  return twin?.window === timeWindow ? twin : theme
+}
+
+/** Whether a local hour is night. */
+function isNightHour(hour: number): boolean {
+  return hour >= NIGHT_FROM || hour < DAY_FROM
+}
+
+/** Takes up the shared day/night setting and the hour, and marks it on the card; answers whether what to draw changed. */
+async function followDayNight($: EngineInterface): Promise<boolean> {
+  const isOn = (await $.store.get(DAY_NIGHT_KEY)) === 'on'
+  const hour = new Date(await $.clock.now()).getHours()
+  const wanted: Theme['window'] | undefined = !isOn ? undefined : isNightHour(hour) ? 'dark' : 'light'
+  const changed = wanted !== timeWindow
+
+  timeWindow = wanted
+
+  if ((await read($, choice)).dayNight !== isOn) {
+    await update($, choice, was => ({ ...was, dayNight: isOn }))
+  }
+
+  return changed
+}
+
+/** Turns day/night on or off for every chat: this one at once, the others at their next check. */
+async function setDayNight($: EngineInterface, isOn: boolean): Promise<void> {
+  await $.store.set(DAY_NIGHT_KEY, isOn ? 'on' : 'off')
+  await followDayNight($)
+  await redraw($)
+}
+
 /** What a set of a theme's backdrop carries. `id`: the theme's own, or a show's over it. */
 function backdropOf(theme: Theme, id = theme.id): BackdropChoice {
   return { id, glass: { ...theme.glass, ...CLARITY[clarity] }, colorScheme: theme.window, sound: theme.sound }
@@ -461,7 +509,7 @@ async function show($: EngineInterface, id: string | undefined): Promise<Backdro
     return undefined
   }
 
-  return setBackdrop($, backdropOf(theme))
+  return setBackdrop($, backdropOf(forTime(theme)))
 }
 
 // theme-clear: one choice shared by every project and session (theme-examples keeps one per project).
@@ -605,6 +653,7 @@ async function apply(
       cardAway: was.cardAway,
       cardId: was.cardId,
       clarity: was.clarity,
+      dayNight: was.dayNight,
       applied: id,
       scope: forProject ? 'project' : 'session',
     }))
@@ -696,8 +745,9 @@ async function projectChoice($: EngineInterface): Promise<string | undefined> {
  * there: the same process, so nothing is guessed. No choice is ever looked for under another key.
  */
 async function followChoice($: EngineInterface): Promise<void> {
-  // First, so any theme set below already has the shared clarity's glass.
+  // First, so any theme set below already has the shared clarity's glass and the hour's version.
   const clarityChanged = await followClarity($)
+  const lookChanged = (await followDayNight($)) || clarityChanged
   const now = await read($, choice)
   const project = await projectChoice($)
   const isOwn = now.scope === 'session' || (now.scope === undefined && now.applied !== undefined && now.applied !== project)
@@ -714,7 +764,7 @@ async function followChoice($: EngineInterface): Promise<void> {
       await keepForSession($, key, now.applied)
     }
 
-    if (clarityChanged) {
+    if (lookChanged) {
       await redraw($)
     }
 
@@ -733,7 +783,7 @@ async function followChoice($: EngineInterface): Promise<void> {
   }
 
   if (now.applied === project) {
-    if (clarityChanged) {
+    if (lookChanged) {
       await redraw($)
     }
 
@@ -946,6 +996,28 @@ function card($: EngineInterface, { Box, Text, Button }: CardElements, now: Them
           )
         })}
       </Box>
+      <Box flexDirection="row" flexWrap="wrap" gap={1}>
+        <Text>Day/night</Text>
+        {[true, false].map(isOn => {
+          const word = `${(now.dayNight ?? false) === isOn ? '✓ ' : ''}${isOn ? 'On' : 'Off'}`
+
+          return (
+            <Button
+              key={`daynight-${isOn ? 'on' : 'off'}`}
+              label={word}
+              onPress={async () => {
+                try {
+                  await setDayNight($, isOn)
+                } catch (error) {
+                  void $.ui.toast(`Day/night could not be set: ${reasonOf(error)}`)
+                }
+              }}
+            >
+              {word}
+            </Button>
+          )
+        })}
+      </Box>
       {WINDOWS.map(window => (
         <Box key={`group-${window}`} flexDirection="column" gap="md">
           <Text key={`head-${window}`} size="heading" bold>{`For ${window} windows`}</Text>
@@ -1112,6 +1184,33 @@ export const register: Register = on => {
       }
 
       return { text: `Clarity set to ${asked} for every chat. Other open chats switch within a few seconds.` }
+    }
+
+    if (words[0]?.toLowerCase() === 'daynight') {
+      const asked = words[1]?.toLowerCase()
+      const hours = `night versions from ${NIGHT_FROM}:00, day versions from ${DAY_FROM}:00`
+
+      if (asked === undefined) {
+        const state = timeWindow === undefined ? 'off' : 'on'
+
+        return { text: `Day/night is ${state} (${hours}). /${COMMAND} daynight on | off changes it for every chat.` }
+      }
+
+      if (asked !== 'on' && asked !== 'off') {
+        return { text: `Pick on or off: /${COMMAND} daynight on | off.` }
+      }
+
+      try {
+        await setDayNight($, asked === 'on')
+      } catch (error) {
+        return { text: `Day/night could not be set: ${reasonOf(error)}` }
+      }
+
+      return {
+        text: asked === 'on'
+          ? `Day/night on for every chat: ${hours}. Themes with no twin stay as they are.`
+          : 'Day/night off for every chat: each theme shows as picked.',
+      }
     }
 
     if (key === 'off') {

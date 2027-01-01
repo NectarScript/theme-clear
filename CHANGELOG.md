@@ -2,6 +2,12 @@
 
 All notable changes to theme-clear are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Day/night:** `/custom-theme daynight on | off` and a **Day/night** row on the card. One setting shared by every chat, off by default. When on, the 13 themes that come in a day and a night version switch to the night version at 19:00 and back at 7:00 local time; other themes are unchanged. Open chats follow within a few seconds.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added

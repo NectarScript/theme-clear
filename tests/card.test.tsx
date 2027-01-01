@@ -101,3 +101,81 @@ test('/custom-theme clarity changes the glass and the card marks the level', asy
   expect((await ui.find({ type: 'Button', text: /Frosted/ }))?.text).toBe('✓ Frosted')
   await ui.unmount()
 })
+
+// Day/night swaps a theme for its twin by the local hour, follows the clock at the next check, and leaves themes with no twin alone.
+test('/custom-theme daynight shows the night twin after dark and the day one in the morning', async ($, on) => {
+  const shown: string[] = []
+  let now = new Date(2027, 0, 1, 22).getTime()
+
+  on('command.register', () => ({ value: { command: 'custom-theme' } }))
+  on('clock.now', () => ({ value: now }))
+  const placed: string[] = []
+  on('ui.place', (_, e) => {
+    placed.push(e.id)
+
+    return { value: { isPlaced: true as const, requestId: e.id } }
+  })
+  on('theme.set', (_, e) => {
+    const backdrop = (e as { backdrop?: { id?: string } }).backdrop
+    shown.push(backdrop?.id ?? '')
+
+    return { value: { isDrawn: true, requestId: 'r' } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('prompt.submit', (_, e) => e)
+  on('ui.log', () => ({ value: undefined }))
+  on('clock.every', () => ({ value: undefined }))
+
+  const mem: Record<string, unknown> = {}
+  on('store.get', (_, e) => ({ value: mem[e.key] }))
+  on('store.set', (_, e) => {
+    mem[e.key] = e.value
+
+    return { value: undefined }
+  })
+  on('store.delete', (_, e) => {
+    delete mem[e.key]
+
+    return { value: undefined }
+  })
+  on('store.keys', () => ({ value: Object.keys(mem) }))
+  on('env.get', () => ({ value: undefined }))
+  on('session.id', () => ({ value: 'test' }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const run = (args: string) =>
+    $.command.run({ command: 'custom-theme', args, origin: { kind: 'composer' as const }, presentation: { isFullscreen: false, columns: 80 } })
+
+  const submit = () => $.prompt.submit({ text: 'hi', wait: false, origin: { kind: 'composer' as const } })
+
+  await run('koi-pond')
+  expect(shown.at(-1)).toBe('koi-pond')
+
+  expect((await run('daynight on')).text).toBe('Day/night on for every chat: night versions from 19:00, day versions from 7:00. Themes with no twin stay as they are.')
+  expect(shown.at(-1)).toBe('koi-pond-night')
+
+  // Morning: the next check (here a prompt) brings the day version back.
+  now = new Date(2027, 0, 2, 8).getTime()
+  await submit()
+  expect(shown.at(-1)).toBe('koi-pond')
+
+  // A theme with no twin shows as it is, day or night.
+  await run('snow-pines')
+  now = new Date(2027, 0, 2, 23).getTime()
+  await submit()
+  expect(shown.at(-1)).toBe('snow-pines')
+
+  expect((await run('daynight')).text).toBe('Day/night is on (night versions from 19:00, day versions from 7:00). /custom-theme daynight on | off changes it for every chat.')
+
+  await run('koi-pond')
+  expect(shown.at(-1)).toBe('koi-pond-night')
+
+  await run('')
+  const ui = await $.ui.mount({ plugin: 'theme-clear', component: 'Placed', props: { id: placed.at(-1) ?? '', plugin: 'theme-clear' }, surface: 'desktop' })
+  expect((await ui.find({ type: 'Button', text: /On$/ }))?.text).toBe('✓ On')
+  await ui.unmount()
+
+  expect((await run('daynight off')).text).toBe('Day/night off for every chat: each theme shows as picked.')
+  expect(shown.at(-1)).toBe('koi-pond')
+})

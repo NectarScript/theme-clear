@@ -44,6 +44,7 @@ Run `/custom-theme list` to see all 38.
 - **True wallpaper:** no frosted-glass blur and no tint over the scene.
 - **One theme everywhere:** apply a theme once and every project and session uses it. Open chats switch within a few seconds.
 - **Clarity setting:** fully clear by default, or a light tint or soft frost behind the chat when text is hard to read over a busy scene.
+- **Day/night:** turn it on and themes that come in two versions switch to their night version at 19:00 and back to the day version at 7:00, by your computer's clock.
 - **Per-session override:** give a single chat its own theme, or none.
 - **Snow Pines by default** until you pick something else.
 - **Fireworks** over the theme when Claude says "merged", or on demand with `/fireworks`.
@@ -84,6 +85,7 @@ A theme appears once a session is running, so send a message in a new chat first
 | `/custom-theme <name> session` | Applies a theme to this chat only. |
 | `/custom-theme list` | Lists all 38 theme names. |
 | `/custom-theme clarity <level>` | Sets how see-through the chat is, for every chat: `clear` (no glass, the default), `tint` (light tint) or `frosted` (soft blur and tint). The card's **Clarity** row does the same. |
+| `/custom-theme daynight on` / `off` | Turns day/night on or off for every chat. On: a theme with a day and a night version (Koi Pond, Dither Dunes, Star Chart and 10 more) shows its night version from 19:00 and its day version from 7:00. Themes with one version stay as they are. The card's **Day/night** row does the same. |
 | `/custom-theme off` | Turns themes off everywhere. |
 | `/custom-theme off session` | Turns the theme off for this chat only. |
 | `/fireworks` | Sets off a short fireworks show. `/fireworks auto off` stops the automatic "merged" show. |
