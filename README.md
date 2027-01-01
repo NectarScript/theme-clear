@@ -8,16 +8,16 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/previews/monsoon.svg" width="400" alt="Monsoon: rain streaks and beading drops on a window, palms and rooftops in grey-green monsoon light"><br><b>Monsoon</b> · day</td>
-    <td align="center"><img src="docs/previews/monsoon-night.svg" width="400" alt="Monsoon Night: rain in front of glowing street lamps and neon, lit windows across dark rooftops"><br><b>Monsoon Night</b> · night</td>
+    <td align="center"><img src="docs/previews/monsoon.svg" width="400" alt="Monsoon: a woodblock print of a monsoon shower, long lines of rain over tiled roofs, palms, a temple tower and a figure under an umbrella"><br><b>Monsoon</b> · day</td>
+    <td align="center"><img src="docs/previews/monsoon-night.svg" width="400" alt="Monsoon Night: the same print after dark, lit windows and a street lamp glowing through the rain"><br><b>Monsoon Night</b> · night</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/previews/marigold.svg" width="400" alt="Marigold: orange marigold garlands hanging along the top, rangoli turning in the corners"><br><b>Marigold</b> · day</td>
-    <td align="center"><img src="docs/previews/diya-night.svg" width="400" alt="Diya Night: a row of flickering clay diyas, fairy lights overhead and lanterns drifting up"><br><b>Diya Night</b> · night</td>
+    <td align="center"><img src="docs/previews/marigold.svg" width="400" alt="Marigold: a marigold and mango-leaf toran along the top, red kolam and clay diyas on a pale floor"><br><b>Marigold</b> · day</td>
+    <td align="center"><img src="docs/previews/diya-night.svg" width="400" alt="Diya Night: flickering diyas round white kolam, the toran above and lanterns drifting up"><br><b>Diya Night</b> · night</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/previews/himalaya.svg" width="400" alt="Himalaya: snow peaks under a pale morning sky with prayer flags fluttering in the corners"><br><b>Himalaya</b> · day</td>
-    <td align="center"><img src="docs/previews/himalaya-night.svg" width="400" alt="Himalaya Night: moonlit peaks under twinkling stars, prayer flags moving in the wind"><br><b>Himalaya Night</b> · night</td>
+    <td align="center"><img src="docs/previews/himalaya.svg" width="400" alt="Himalaya: mountain ranges engraved as stacked lines under an engraved sun, prayer flags in the corners"><br><b>Himalaya</b> · day</td>
+    <td align="center"><img src="docs/previews/himalaya-night.svg" width="400" alt="Himalaya Night: pale engraved ridgelines under stars and an engraved moon, prayer flags in the corners"><br><b>Himalaya Night</b> · night</td>
   </tr>
 </table>
 
@@ -44,7 +44,7 @@ It's built on Anthropic's open-source [theme-examples](https://github.com/anthro
 
 ## Features
 
-- **Six original scenes:** Monsoon, Diwali and Himalaya, each in a day and a night version.
+- **Six original scenes,** each in its own medium: Monsoon as a woodblock print, Diwali as kolam and a marigold toran, Himalaya as a ridgeline engraving. Each comes in a day and a night version.
 - **Your logo as the wallpaper:** point it at an SVG, pick a style (corner, watermark or pattern) and a background color.
 - **True wallpaper:** no frosted-glass blur and no tint over the scene.
 - **One theme everywhere:** apply a theme once and every project and session uses it. Open chats switch within a few seconds.

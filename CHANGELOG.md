@@ -6,7 +6,7 @@ All notable changes to theme-clear are listed here. The format follows [Keep a C
 
 ### Added
 
-- **Original scene pack:** Monsoon, Marigold / Diya Night and Himalaya / Himalaya Night. Six scenes drawn for theme-clear as plain animated SVG, each a day/night pair, listed first on the card.
+- **Original scene pack:** Monsoon, Marigold / Diya Night and Himalaya / Himalaya Night, each a day/night pair listed first on the card. Each keeps to one medium: Monsoon is a woodblock print (cut-line rain, tiled roofs, a temple tower), Diwali is traced kolam (a real mirror-curve round a dot grid) under a marigold and mango-leaf toran with clay diyas, and Himalaya is a ridgeline engraving.
 - **Your logo as the wallpaper:** `/custom-theme logo <path to an SVG> [corner | watermark | pattern] [#background]`, shared by every chat. The SVG is cleaned of export leftovers and checked against what the app draws; a style or color alone restyles it, and `logo off` removes it.
 - A test that builds every scene and checks every day/night twin, plus tests for the logo parser and command.
 
