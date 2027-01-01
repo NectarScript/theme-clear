@@ -244,8 +244,8 @@ test('/custom-theme logo applies your logo, restyles it and removes it', async (
   on('ui.log', () => ({ value: undefined }))
   on('clock.every', () => ({ value: undefined }))
   on('fs.read', (_, e) => {
-    // The engine hands the path on in the platform's own form.
-    if (e.path.replace(/\\/g, '/') === 'C:/brand/logo.svg') {
+    // The engine hands the path on in the platform's own form, and off Windows `C:/` is a relative folder.
+    if (e.path.replace(/\\/g, '/').endsWith('/brand/logo.svg')) {
       return { value: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><circle cx="20" cy="20" r="18" fill="#22c55e"/></svg>' }
     }
 
