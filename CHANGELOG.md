@@ -2,7 +2,7 @@
 
 All notable changes to theme-clear are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2027-01-01
 
 ### Added
 
@@ -43,5 +43,6 @@ First release. theme-clear is a modified copy of Anthropic's [theme-examples](ht
 
 - `/custom-theme` now shows its card again after the first run. Before, the card reused its old position far up the chat, or in a rewound part of it.
 
+[0.3.0]: https://github.com/NectarScript/theme-clear/releases/tag/v0.3.0
 [0.2.0]: https://github.com/NectarScript/theme-clear/releases/tag/v0.2.0
 [0.1.0]: https://github.com/NectarScript/theme-clear/releases/tag/v0.1.0
