@@ -13,7 +13,6 @@ import { nightReefSvg } from './scenes/night-reef'
 import { paperGardenSvg, paperGardenKraftSvg } from './scenes/paper-garden'
 import { plotterTideSvg, plotterTideNightSvg } from './scenes/plotter-tide'
 import { snowPinesSvg } from './scenes/snow-pines'
-import { diyaNightSvg, himalayaNightSvg, himalayaSvg, marigoldSvg, monsoonNightSvg, monsoonSvg } from './scenes/originals'
 import { teletextCloudsSvg } from './scenes/teletext-clouds'
 import { vectorRangeSvg } from './scenes/vector-range'
 import { duckPondSvg } from './scenes/duck-pond/still'
@@ -75,61 +74,6 @@ const SEMICOLONY: Picture = { scene: semicolonySvg, shader: 'semicolony' }
 const STAR_CHART: Picture = { scene: starChartSvg, shader: 'star-chart' }
 
 export const THEMES: readonly Theme[] = [
-  // theme-clear originals (NectarScript): three places, each with a day and a night version.
-  {
-    id: 'monsoon',
-    title: 'Monsoon',
-    blurb: 'A woodblock print of a monsoon shower: long cut lines of rain over tiled roofs, palms and a temple tower, people under umbrellas.',
-    window: 'light',
-    twin: 'monsoon-night',
-    glass: { blur: 0, tint: '#c7d4d2', opacity: 0 },
-    scene: monsoonSvg,
-  },
-  {
-    id: 'monsoon-night',
-    title: 'Monsoon Night',
-    blurb: 'The same print after dark: lit windows and a street lamp glowing through the rain.',
-    window: 'dark',
-    twin: 'monsoon',
-    glass: { blur: 0, tint: '#0b1626', opacity: 0 },
-    scene: monsoonNightSvg,
-  },
-  {
-    id: 'marigold',
-    title: 'Marigold',
-    blurb: 'Diwali morning: a marigold and mango-leaf toran overhead, kolam traced in red round its dots, diyas and petals on the floor.',
-    window: 'light',
-    twin: 'diya-night',
-    glass: { blur: 0, tint: '#f8ead2', opacity: 0 },
-    scene: marigoldSvg,
-  },
-  {
-    id: 'diya-night',
-    title: 'Diya Night',
-    blurb: 'Diwali night: diyas flicker round white kolam, the toran above, lanterns drifting up the edges.',
-    window: 'dark',
-    twin: 'marigold',
-    glass: { blur: 0, tint: '#1a0d1e', opacity: 0 },
-    scene: diyaNightSvg,
-  },
-  {
-    id: 'himalaya',
-    title: 'Himalaya',
-    blurb: 'A ridgeline engraving: the ranges cut as stacked lines, paler where the snow lies, prayer flags and an engraved sun.',
-    window: 'light',
-    twin: 'himalaya-night',
-    glass: { blur: 0, tint: '#dbe6ef', opacity: 0 },
-    scene: himalayaSvg,
-  },
-  {
-    id: 'himalaya-night',
-    title: 'Himalaya Night',
-    blurb: 'The engraving by night: pale ridgelines under stars and an engraved moon, the flags still moving in the wind.',
-    window: 'dark',
-    twin: 'himalaya',
-    glass: { blur: 0, tint: '#0a1224', opacity: 0 },
-    scene: himalayaNightSvg,
-  },
   {
     id: 'honu-lagoon',
     title: 'Honu Lagoon',
@@ -471,11 +415,6 @@ export function sceneOf(theme: Theme): string {
   const source = theme.scene()
   built.set(theme.id, source)
   return source
-}
-
-/** Drops a built scene, for a theme whose scene can change (theme-clear's logo). */
-export function forgetScene(id: string): void {
-  built.delete(id)
 }
 
 /** Why a theme's scene cannot be drawn, in the fault's own words; nothing where it builds. */
