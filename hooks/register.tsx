@@ -12,8 +12,10 @@ import {
   themeIdOfShow,
 } from './fireworks'
 import { overShader } from './interactive'
+import { DEFAULT_BACKGROUND, LOGO_STYLES, hexColor, isLightColor, isLogoStyle, logoScene, parseLogo } from './logo'
+import type { LogoStyle } from './logo'
 import type { Sound } from './sounds'
-import { THEMES, sceneFault, sceneOf } from './themes'
+import { THEMES, forgetScene, sceneFault, sceneOf } from './themes'
 import type { Theme } from './themes'
 import type { ThemeChoice } from '../types'
 
@@ -304,7 +306,81 @@ function sceneNameOf(props: { scene?: unknown; id?: unknown }): string | undefin
 }
 
 function themeOf(id: string | undefined): Theme | undefined {
-  return THEMES.find(theme => theme.id === id)
+  return THEMES.find(theme => theme.id === id) ?? (id === LOGO_ID ? logo?.theme : undefined)
+}
+
+// theme-clear: your own logo as a wallpaper, one setting for every chat. The store holds where the SVG is and how to
+// draw it; each process reads the file itself when that setting changes, and the logo shows as the theme `logo`.
+const LOGO_ID = 'logo'
+const LOGO_KEY = 'logo'
+type LogoSetting = { path: string; style: LogoStyle; background: string; at: number }
+// The logo this process draws, and which stored setting it came from (so the file is read once per change).
+let logo: { theme: Theme } | undefined
+let logoFrom = ''
+
+function isLogoSetting(value: unknown): value is LogoSetting {
+  const v = value as Partial<LogoSetting> | null
+
+  return typeof v === 'object' && v !== null && typeof v.path === 'string' && isLogoStyle(v.style) &&
+    typeof v.background === 'string' && hexColor(v.background) !== undefined && typeof v.at === 'number'
+}
+
+async function storedLogo($: EngineInterface): Promise<LogoSetting | undefined> {
+  const stored = await $.store.get(LOGO_KEY)
+
+  return isLogoSetting(stored) ? stored : undefined
+}
+
+/** Reads and checks the logo a setting names, and builds its theme; or says why it cannot be drawn. */
+async function loadLogo($: EngineInterface, setting: LogoSetting): Promise<{ theme: Theme } | { fault: string }> {
+  let text: string
+
+  try {
+    text = await $.fs.read(setting.path)
+  } catch (error) {
+    return { fault: `Could not read ${setting.path}: ${reasonOf(error)}` }
+  }
+
+  const parsed = parseLogo(text)
+
+  if ('fault' in parsed) {
+    return parsed
+  }
+
+  const scene = logoScene(parsed, setting.style, setting.background)
+  forgetScene(LOGO_ID)
+
+  return {
+    theme: {
+      id: LOGO_ID,
+      title: 'Your logo',
+      blurb: `Your own logo, ${setting.style} style.`,
+      window: isLightColor(setting.background) ? 'light' : 'dark',
+      glass: { blur: 0, tint: setting.background, opacity: 0 },
+      scene: () => scene,
+    },
+  }
+}
+
+/** Takes up the shared logo setting; answers whether what this process would draw for `logo` changed. */
+async function followLogo($: EngineInterface): Promise<boolean> {
+  const setting = await storedLogo($)
+  const from = JSON.stringify(setting ?? null)
+
+  if (from === logoFrom) {
+    return false
+  }
+
+  logoFrom = from
+  const loaded = setting === undefined ? undefined : await loadLogo($, setting)
+
+  if (loaded !== undefined && 'fault' in loaded) {
+    void $.ui.log(`theme-clear: ${loaded.fault}`)
+  }
+
+  logo = loaded !== undefined && 'theme' in loaded ? loaded : undefined
+
+  return true
 }
 
 /** A name as typed, a title as shown and an id all come to one key: lower case, each run of anything else a hyphen. */
@@ -747,7 +823,8 @@ async function projectChoice($: EngineInterface): Promise<string | undefined> {
 async function followChoice($: EngineInterface): Promise<void> {
   // First, so any theme set below already has the shared clarity's glass and the hour's version.
   const clarityChanged = await followClarity($)
-  const lookChanged = (await followDayNight($)) || clarityChanged
+  const logoChanged = await followLogo($)
+  const lookChanged = (await followDayNight($)) || clarityChanged || logoChanged
   const now = await read($, choice)
   const project = await projectChoice($)
   const isOwn = now.scope === 'session' || (now.scope === undefined && now.applied !== undefined && now.applied !== project)
@@ -920,6 +997,81 @@ type CardElements = Pick<
 /** Puts the card away, placed or above the prompt, until the command shows it again. */
 async function putCardAway($: EngineInterface): Promise<void> {
   await update($, choice, was => ({ ...was, cardInBand: false, cardAway: true }))
+}
+
+const LOGO_HELP = `/${COMMAND} logo <path to an SVG> [${LOGO_STYLES.join(' | ')}] [#background]`
+
+/**
+ * `/custom-theme logo …`: with a path, reads and checks the SVG, stores the setting and applies the logo to every
+ * chat; a style or a color alone changes those of the logo that stands; `off` takes the logo away.
+ */
+async function logoCommand($: EngineInterface, words: string[]): Promise<string> {
+  const was = await storedLogo($)
+
+  if (words.length === 0) {
+    return was === undefined
+      ? `No logo set. ${LOGO_HELP} uses your own logo, say your company's, as the wallpaper in every chat.`
+      : `Logo: ${was.path} (${was.style} style, background ${was.background}). ${LOGO_HELP} changes it; /${COMMAND} logo off removes it.`
+  }
+
+  if (words.length === 1 && words[0]?.toLowerCase() === 'off') {
+    await $.store.delete(LOGO_KEY)
+
+    if ((await $.store.get(GLOBAL_KEY)) === LOGO_ID) {
+      await applyOrSay($, themeOf(DEFAULT_THEME), true)
+    }
+
+    await followLogo($)
+
+    return `Logo removed. Chats showing it switch back to ${themeOf(DEFAULT_THEME)?.title ?? 'the default theme'} within a few seconds.`
+  }
+
+  let style: LogoStyle | undefined
+  let background: string | undefined
+  const rest = [...words]
+
+  // Options come last, in any order: a style word and a color. Whatever is left is the path, spaces and all.
+  for (let last = rest.at(-1); last !== undefined; last = rest.at(-1)) {
+    if (style === undefined && isLogoStyle(last.toLowerCase())) {
+      style = last.toLowerCase() as LogoStyle
+    } else if (background === undefined && hexColor(last) !== undefined) {
+      background = hexColor(last)
+    } else {
+      break
+    }
+
+    rest.pop()
+  }
+
+  const path = rest.join(' ').replace(/^["']|["']$/g, '') || was?.path
+
+  if (path === undefined) {
+    return `Give the full path to your logo, an SVG file: ${LOGO_HELP}`
+  }
+
+  const setting: LogoSetting = {
+    path,
+    style: style ?? was?.style ?? 'corner',
+    background: background ?? was?.background ?? DEFAULT_BACKGROUND,
+    at: await $.clock.now(),
+  }
+  const loaded = await loadLogo($, setting)
+
+  if ('fault' in loaded) {
+    return loaded.fault
+  }
+
+  await $.store.set(LOGO_KEY, setting)
+  logo = loaded
+  logoFrom = JSON.stringify(setting)
+
+  const picked = await applyOrSay($, loaded.theme, true)
+
+  if (picked.fault !== undefined) {
+    return picked.fault
+  }
+
+  return `Your logo is on in every chat: ${setting.style} style on ${setting.background}. Styles: ${LOGO_STYLES.join(', ')}. Add a color like #1e293b to change the background. Other open chats switch within a few seconds.`
 }
 
 /**
@@ -1211,6 +1363,10 @@ export const register: Register = on => {
           ? `Day/night on for every chat: ${hours}. Themes with no twin stay as they are.`
           : 'Day/night off for every chat: each theme shows as picked.',
       }
+    }
+
+    if (words[0]?.toLowerCase() === 'logo') {
+      return { text: await logoCommand($, words.slice(1)) }
     }
 
     if (key === 'off') {

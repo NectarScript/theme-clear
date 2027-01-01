@@ -2,6 +2,18 @@
 
 All notable changes to theme-clear are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Original scene pack:** Monsoon, Marigold / Diya Night and Himalaya / Himalaya Night. Six scenes drawn for theme-clear as plain animated SVG, each a day/night pair, listed first on the card.
+- **Your logo as the wallpaper:** `/custom-theme logo <path to an SVG> [corner | watermark | pattern] [#background]`, shared by every chat. The SVG is cleaned of export leftovers and checked against what the app draws; a style or color alone restyles it, and `logo off` removes it.
+- A test that builds every scene and checks every day/night twin, plus tests for the logo parser and command.
+
+### Changed
+
+- New plugin icon and README previews made from the original scenes, and a social preview image in `docs/social-preview.png`.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added

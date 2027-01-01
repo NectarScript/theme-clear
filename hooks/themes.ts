@@ -473,6 +473,11 @@ export function sceneOf(theme: Theme): string {
   return source
 }
 
+/** Drops a built scene, for a theme whose scene can change (theme-clear's logo). */
+export function forgetScene(id: string): void {
+  built.delete(id)
+}
+
 /** Why a theme's scene cannot be drawn, in the fault's own words; nothing where it builds. */
 export function sceneFault(theme: Theme): string | undefined {
   try {

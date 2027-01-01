@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
+import { logoScene, parseLogo } from '../hooks/logo'
 import { THEMES, sceneFault } from '../hooks/themes'
 
 // /custom-theme must answer, and each run must place a new card that draws, while the one before it stops drawing.
@@ -194,4 +195,95 @@ test('every scene builds and every twin pairs both ways', async () => {
   }
 
   expect(THEMES.filter(theme => ['monsoon', 'marigold', 'himalaya'].includes(theme.id)).length).toBe(3)
+})
+
+// A logo file from a design tool: its leftovers are dropped, what the backdrop refuses is said plainly.
+test('parseLogo cleans an exported SVG and refuses embedded pictures', () => {
+  const exported = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generator: a design tool -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org" inkscape:version="1" width="200" height="100" fill="#ff6600">
+  <sodipodi:namedview id="base"/>
+  <metadata>tool data</metadata>
+  <rect inkscape:label="box" width="200" height="100" rx="12"/>
+</svg>`
+  const parsed = parseLogo(exported)
+
+  expect('fault' in parsed).toBe(false)
+
+  if (!('fault' in parsed)) {
+    expect(parsed.ratio).toBe(2)
+    expect(parsed.symbol).toBe('<symbol id="tc-logo" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet"><g fill="#ff6600">\n  \n  \n  <rect width="200" height="100" rx="12"/>\n</g></symbol>')
+
+    for (const style of ['corner', 'watermark', 'pattern'] as const) {
+      const scene = logoScene(parsed, style, '#0f172a')
+      expect(/data:|<image|base64|href="(?!#)/.test(scene)).toBe(false)
+      expect(scene.length < 131072).toBe(true)
+    }
+  }
+
+  const photo = parseLogo('<svg viewBox="0 0 10 10"><image href="data:image/png;base64,AAAA"/></svg>')
+  expect('fault' in photo ? photo.fault : '').toBe("The logo holds an embedded picture (<image>), which the app won't draw behind the chat. Export it as a plain vector SVG: text as outlines, no embedded pictures.")
+  expect('fault' in parseLogo('hello') ? 'refused' : 'taken').toBe('refused')
+})
+
+// /custom-theme logo reads the file, applies it everywhere, and a style word alone restyles it.
+test('/custom-theme logo applies your logo, restyles it and removes it', async ($, on) => {
+  const shown: { id: string; tint?: string }[] = []
+
+  on('command.register', () => ({ value: { command: 'custom-theme' } }))
+  on('clock.now', () => ({ value: 5000 }))
+  on('ui.place', (_, e) => ({ value: { isPlaced: true as const, requestId: e.id } }))
+  on('theme.set', (_, e) => {
+    const backdrop = (e as { backdrop?: { id?: string; glass?: { tint?: string } } }).backdrop
+    shown.push({ id: backdrop?.id ?? '', tint: backdrop?.glass?.tint })
+
+    return { value: { isDrawn: true, requestId: 'r' } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.log', () => ({ value: undefined }))
+  on('clock.every', () => ({ value: undefined }))
+  on('fs.read', (_, e) => {
+    // The engine hands the path on in the platform's own form.
+    if (e.path.replace(/\\/g, '/') === 'C:/brand/logo.svg') {
+      return { value: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><circle cx="20" cy="20" r="18" fill="#22c55e"/></svg>' }
+    }
+
+    throw new Error('no such file')
+  })
+
+  const mem: Record<string, unknown> = {}
+  on('store.get', (_, e) => ({ value: mem[e.key] }))
+  on('store.set', (_, e) => {
+    mem[e.key] = e.value
+
+    return { value: undefined }
+  })
+  on('store.delete', (_, e) => {
+    delete mem[e.key]
+
+    return { value: undefined }
+  })
+  on('store.keys', () => ({ value: Object.keys(mem) }))
+  on('env.get', () => ({ value: undefined }))
+  on('session.id', () => ({ value: 'test' }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  const run = (args: string) =>
+    $.command.run({ command: 'custom-theme', args, origin: { kind: 'composer' as const }, presentation: { isFullscreen: false, columns: 80 } })
+
+  expect((await run('logo')).text?.slice(0, 12)).toBe('No logo set.')
+  expect((await run('logo C:/missing.svg')).text?.slice(0, 29)).toBe('Could not read C:/missing.svg')
+
+  expect((await run('logo C:/brand/logo.svg #1E293B')).text?.slice(0, 55)).toBe('Your logo is on in every chat: corner style on #1e293b.')
+  expect(shown.at(-1)).toEqual({ id: 'logo', tint: '#1e293b' })
+  expect(mem.global).toBe('logo')
+
+  expect((await run('logo pattern')).text?.slice(0, 56)).toBe('Your logo is on in every chat: pattern style on #1e293b.')
+  expect((await run('logo')).text?.slice(0, 60)).toBe('Logo: C:/brand/logo.svg (pattern style, background #1e293b).')
+
+  expect((await run('logo off')).text).toBe('Logo removed. Chats showing it switch back to Snow Pines within a few seconds.')
+  expect(shown.at(-1)?.id).toBe('snow-pines')
+  expect(mem.logo).toBe(undefined)
 })

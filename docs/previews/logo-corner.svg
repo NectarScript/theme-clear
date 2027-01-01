@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice"><style>.tc-float{animation:tc-float 6s ease-in-out infinite alternate}
+      .tc-halo{animation:tc-halo 6s ease-in-out infinite alternate}
+      @keyframes tc-float{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+      @keyframes tc-halo{from{opacity:0.55}to{opacity:0.9}} @media (prefers-reduced-motion: reduce) { * { animation: none !important } }</style><defs><symbol id="tc-logo" viewBox="0 0 260 80" preserveAspectRatio="xMidYMid meet"><g ><g fill="#38bdf8"><path d="M40 6 L72 24 L72 56 L40 74 L8 56 L8 24Z"/></g><path d="M40 22 L56 31 L56 49 L40 58 L24 49 L24 31Z" fill="#0f172a"/><text x="88" y="54" font-family="Segoe UI, sans-serif" font-size="40" font-weight="700" fill="#e2e8f0">Acme</text></g></symbol>
+    <radialGradient id="tc-bg" cx="0.3" cy="0.2" r="1.1"><stop offset="0" stop-color="#2c3344"/><stop offset="0.55" stop-color="#0f172a"/><stop offset="1" stop-color="#0b1120"/></radialGradient>
+    <radialGradient id="tc-halo"><stop offset="0" stop-color="#2c3344" stop-opacity="0.6"/><stop offset="1" stop-color="#2c3344" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1600" height="1000" fill="url(#tc-bg)"/><ellipse class="tc-halo" cx="1370.0" cy="873.8" rx="270.0" ry="101.5" fill="url(#tc-halo)"/>
+      <g class="tc-float"><use href="#tc-logo" x="1220.0" y="827.7" width="300.0" height="92.3"/></g></svg>
