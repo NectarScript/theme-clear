@@ -2,6 +2,17 @@
 
 **Animated wallpapers for the Claude Code desktop app: clear backgrounds, with one theme shared by every chat.**
 
+<table>
+  <tr>
+    <td><img src="docs/screenshots/snow-pines.png" alt="Claude Code desktop app with the Snow Pines wallpaper: an ASCII pine forest and falling snow, clearly visible behind a TypeScript conversation"></td>
+    <td><img src="docs/screenshots/koi-pond.png" alt="Claude Code desktop app with the Koi Pond wallpaper: koi, lily pads and lotus flowers, clearly visible behind a TypeScript conversation"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Snow Pines</b></td>
+    <td align="center"><b>Koi Pond</b> · reacts to your pointer</td>
+  </tr>
+</table>
+
 theme-clear puts one of 38 animated scenes behind your Claude Code conversations, such as a pine forest in falling snow, a night reef, halftone dunes, pen-plotter tides or a koi pond. Anthropic's original theme plugin frosts and darkens the scene behind the chat. theme-clear draws it as a true wallpaper, with no blur and no dark veil, and applies your pick to every project and session at once.
 
 It's built on Anthropic's open-source [theme-examples](https://github.com/anthropics/claude-plugins-official) plugin. See [Credits and license](#credits-and-license).

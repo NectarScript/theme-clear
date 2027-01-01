@@ -1016,7 +1016,7 @@ export const register: Register = on => {
 
       return {
         text: forProject
-          ? 'Theme cleared everywhere. Other open sessions clear at their next turn.'
+          ? 'Theme cleared everywhere. Other open sessions clear within a few seconds.'
           : 'Theme cleared for this session only. Other sessions keep the shared theme.',
       }
     }
@@ -1045,7 +1045,7 @@ export const register: Register = on => {
     const twin = themeOf(theme.twin)
     const said =
       (forProject
-        ? `${theme.title} applied to all sessions. Other open sessions take it at their next turn.`
+        ? `${theme.title} applied to all sessions. Other open sessions switch within a few seconds.`
         : `${theme.title} applied to this session only.`) +
       ` Made for ${theme.window} windows${twin === undefined ? '' : ` (for ${twin.window} windows: ${twin.id})`}.`
 
