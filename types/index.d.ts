@@ -14,6 +14,8 @@ export type ThemeChoice = {
   cardAway?: boolean
   /** The newest placed card's id: each /custom-theme places a new card at the end, and only this one draws. */
   cardId?: string
+  /** How clear the glass over the scene is, shared by every chat: the card marks it. Absent, clear. */
+  clarity?: 'clear' | 'tint' | 'frosted'
 }
 
 declare module 'claude-code' {

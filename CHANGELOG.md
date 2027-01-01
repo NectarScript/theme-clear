@@ -2,6 +2,12 @@
 
 All notable changes to theme-clear are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Clarity setting:** `/custom-theme clarity clear | tint | frosted` and a **Clarity** row on the card. One level shared by every chat; `clear` stays the default. `tint` adds a light tint for readability, `frosted` a soft blur and tint.
+
 ## [0.1.0] - 2027-01-01
 
 First release. theme-clear is a modified copy of Anthropic's [theme-examples](https://github.com/anthropics/claude-plugins-official) v0.6.0.

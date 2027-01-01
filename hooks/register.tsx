@@ -388,9 +388,63 @@ function themeList(): string {
   ].join('\n')
 }
 
+// theme-clear: how clear the glass over every scene is, one setting for every chat. Each level keeps the theme's tint color.
+const CLARITY = {
+  clear: { blur: 0, opacity: 0 },
+  tint: { blur: 0, opacity: 0.35 },
+  frosted: { blur: 8, opacity: 0.5 },
+} as const
+type Clarity = keyof typeof CLARITY
+const CLARITY_LEVELS = Object.keys(CLARITY) as Clarity[]
+const CLARITY_KEY = 'clarity'
+// The level this process draws with; the store holds the shared one and followChoice brings this in line.
+let clarity: Clarity = 'clear'
+
+function isClarity(value: unknown): value is Clarity {
+  return typeof value === 'string' && value in CLARITY
+}
+
+/** The shared level from the store; anything else there reads as clear. */
+async function storedClarity($: EngineInterface): Promise<Clarity> {
+  const stored = await $.store.get(CLARITY_KEY)
+
+  return isClarity(stored) ? stored : 'clear'
+}
+
+/** Takes up the shared level and marks it on the card; answers whether it changed what this process draws. */
+async function followClarity($: EngineInterface): Promise<boolean> {
+  const level = await storedClarity($)
+  const changed = level !== clarity
+
+  clarity = level
+
+  if ((await read($, choice)).clarity !== level) {
+    await update($, choice, was => ({ ...was, clarity: level }))
+  }
+
+  return changed
+}
+
+/** Draws again what this session shows, with the glass of the level now in force. */
+async function redraw($: EngineInterface): Promise<void> {
+  const now = await read($, choice)
+  const shown = now.preview ?? now.applied
+
+  if (themeOf(shown) !== undefined) {
+    await show($, shown)
+  }
+}
+
+/** Sets the shared level, for this chat at once and for the others at their next check. */
+async function setClarity($: EngineInterface, level: Clarity): Promise<void> {
+  await $.store.set(CLARITY_KEY, level)
+  await followClarity($)
+  await redraw($)
+}
+
 /** What a set of a theme's backdrop carries. `id`: the theme's own, or a show's over it. */
 function backdropOf(theme: Theme, id = theme.id): BackdropChoice {
-  return { id, glass: theme.glass, colorScheme: theme.window, sound: theme.sound }
+  return { id, glass: { ...theme.glass, ...CLARITY[clarity] }, colorScheme: theme.window, sound: theme.sound }
 }
 
 /**
@@ -550,6 +604,7 @@ async function apply(
       cardInBand: was.cardInBand,
       cardAway: was.cardAway,
       cardId: was.cardId,
+      clarity: was.clarity,
       applied: id,
       scope: forProject ? 'project' : 'session',
     }))
@@ -641,6 +696,8 @@ async function projectChoice($: EngineInterface): Promise<string | undefined> {
  * there: the same process, so nothing is guessed. No choice is ever looked for under another key.
  */
 async function followChoice($: EngineInterface): Promise<void> {
+  // First, so any theme set below already has the shared clarity's glass.
+  const clarityChanged = await followClarity($)
   const now = await read($, choice)
   const project = await projectChoice($)
   const isOwn = now.scope === 'session' || (now.scope === undefined && now.applied !== undefined && now.applied !== project)
@@ -655,6 +712,10 @@ async function followChoice($: EngineInterface): Promise<void> {
   if (isOwn) {
     if (key !== undefined && kept === undefined) {
       await keepForSession($, key, now.applied)
+    }
+
+    if (clarityChanged) {
+      await redraw($)
     }
 
     return
@@ -672,6 +733,10 @@ async function followChoice($: EngineInterface): Promise<void> {
   }
 
   if (now.applied === project) {
+    if (clarityChanged) {
+      await redraw($)
+    }
+
     return
   }
 
@@ -747,7 +812,7 @@ async function fireworks($: EngineInterface): Promise<string> {
     set = await setBackdrop(
       $,
       theme === undefined
-        ? { id: NIGHT_ID, glass: NIGHT_GLASS }
+        ? { id: NIGHT_ID, glass: { ...NIGHT_GLASS, ...CLARITY[clarity] } }
         : backdropOf(theme, `${theme.id}${suffix}`),
     )
   } catch (error) {
@@ -844,7 +909,7 @@ function card($: EngineInterface, { Box, Text, Button }: CardElements, now: Them
   return (
     <Box flexDirection="column" borderStyle="round" paddingX={1} gap="md">
       <Box flexDirection="row" gap={1}>
-        <Text bold>Theme examples</Text>
+        <Text bold>theme-clear</Text>
         <Button key="off" label="No theme" onPress={() => pick($, undefined, true)}>
           No theme
         </Button>
@@ -858,6 +923,28 @@ function card($: EngineInterface, { Box, Text, Button }: CardElements, now: Them
         >
           Close
         </Button>
+      </Box>
+      <Box flexDirection="row" flexWrap="wrap" gap={1}>
+        <Text>Clarity</Text>
+        {CLARITY_LEVELS.map(level => {
+          const word = `${(now.clarity ?? 'clear') === level ? '✓ ' : ''}${level[0]?.toUpperCase()}${level.slice(1)}`
+
+          return (
+            <Button
+              key={`clarity-${level}`}
+              label={word}
+              onPress={async () => {
+                try {
+                  await setClarity($, level)
+                } catch (error) {
+                  void $.ui.toast(`Clarity could not be set: ${reasonOf(error)}`)
+                }
+              }}
+            >
+              {word}
+            </Button>
+          )
+        })}
       </Box>
       {WINDOWS.map(window => (
         <Box key={`group-${window}`} flexDirection="column" gap="md">
@@ -1005,6 +1092,26 @@ export const register: Register = on => {
 
     if (key === 'list') {
       return { text: themeList() }
+    }
+
+    if (words[0]?.toLowerCase() === 'clarity') {
+      const asked = words[1]?.toLowerCase()
+
+      if (asked === undefined) {
+        return { text: `Clarity is ${clarity}. /${COMMAND} clarity ${CLARITY_LEVELS.join(' | ')} changes it for every chat.` }
+      }
+
+      if (!isClarity(asked)) {
+        return { text: `No clarity named "${asked}". Pick ${CLARITY_LEVELS.join(', ')}.` }
+      }
+
+      try {
+        await setClarity($, asked)
+      } catch (error) {
+        return { text: `Clarity could not be set: ${reasonOf(error)}` }
+      }
+
+      return { text: `Clarity set to ${asked} for every chat. Other open chats switch within a few seconds.` }
     }
 
     if (key === 'off') {
