@@ -13,6 +13,7 @@ import { nightReefSvg } from './scenes/night-reef'
 import { paperGardenSvg, paperGardenKraftSvg } from './scenes/paper-garden'
 import { plotterTideSvg, plotterTideNightSvg } from './scenes/plotter-tide'
 import { snowPinesSvg } from './scenes/snow-pines'
+import { diyaNightSvg, himalayaNightSvg, himalayaSvg, marigoldSvg, monsoonNightSvg, monsoonSvg } from './scenes/originals'
 import { teletextCloudsSvg } from './scenes/teletext-clouds'
 import { vectorRangeSvg } from './scenes/vector-range'
 import { duckPondSvg } from './scenes/duck-pond/still'
@@ -74,6 +75,61 @@ const SEMICOLONY: Picture = { scene: semicolonySvg, shader: 'semicolony' }
 const STAR_CHART: Picture = { scene: starChartSvg, shader: 'star-chart' }
 
 export const THEMES: readonly Theme[] = [
+  // theme-clear originals (NectarScript): three places, each with a day and a night version.
+  {
+    id: 'monsoon',
+    title: 'Monsoon',
+    blurb: 'Rain on the window on a grey monsoon afternoon: drops bead and slide, puddles ripple below the palms.',
+    window: 'light',
+    twin: 'monsoon-night',
+    glass: { blur: 0, tint: '#c7d4d2', opacity: 0 },
+    scene: monsoonSvg,
+  },
+  {
+    id: 'monsoon-night',
+    title: 'Monsoon Night',
+    blurb: 'The same rain after dark, street lamps and neon glowing through it, windows lit across the rooftops.',
+    window: 'dark',
+    twin: 'monsoon',
+    glass: { blur: 0, tint: '#0b1626', opacity: 0 },
+    scene: monsoonNightSvg,
+  },
+  {
+    id: 'marigold',
+    title: 'Marigold',
+    blurb: 'Diwali morning: marigold garlands sway along the top, rangoli turns slowly in the corners.',
+    window: 'light',
+    twin: 'diya-night',
+    glass: { blur: 0, tint: '#f8ead2', opacity: 0 },
+    scene: marigoldSvg,
+  },
+  {
+    id: 'diya-night',
+    title: 'Diya Night',
+    blurb: 'Diwali night: a row of diyas flickers along the bottom, fairy lights overhead, lanterns drifting up.',
+    window: 'dark',
+    twin: 'marigold',
+    glass: { blur: 0, tint: '#1a0d1e', opacity: 0 },
+    scene: diyaNightSvg,
+  },
+  {
+    id: 'himalaya',
+    title: 'Himalaya',
+    blurb: 'Snow peaks under a wide morning sky, prayer flags fluttering in the corners, clouds and birds drifting by.',
+    window: 'light',
+    twin: 'himalaya-night',
+    glass: { blur: 0, tint: '#dbe6ef', opacity: 0 },
+    scene: himalayaSvg,
+  },
+  {
+    id: 'himalaya-night',
+    title: 'Himalaya Night',
+    blurb: 'The peaks by moonlight: stars twinkle, a shooting star now and then, the flags still moving in the wind.',
+    window: 'dark',
+    twin: 'himalaya',
+    glass: { blur: 0, tint: '#0a1224', opacity: 0 },
+    scene: himalayaNightSvg,
+  },
   {
     id: 'honu-lagoon',
     title: 'Honu Lagoon',

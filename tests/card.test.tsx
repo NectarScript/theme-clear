@@ -1,5 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
+import { THEMES, sceneFault } from '../hooks/themes'
+
 // /custom-theme must answer, and each run must place a new card that draws, while the one before it stops drawing.
 test('each /custom-theme places a fresh card and only the newest draws', async ($, on) => {
   const placedIds: string[] = []
@@ -178,4 +180,18 @@ test('/custom-theme daynight shows the night twin after dark and the day one in 
 
   expect((await run('daynight off')).text).toBe('Day/night off for every chat: each theme shows as picked.')
   expect(shown.at(-1)).toBe('koi-pond')
+})
+
+// Every theme builds, and every twin points back, so day/night can always swap both ways.
+test('every scene builds and every twin pairs both ways', async () => {
+  for (const theme of THEMES) {
+    expect(`${theme.id}: ${sceneFault(theme) ?? 'ok'}`).toBe(`${theme.id}: ok`)
+
+    if (theme.twin !== undefined) {
+      const twin = THEMES.find(other => other.id === theme.twin)
+      expect(`${theme.id} -> ${twin?.twin} (${twin?.window})`).toBe(`${theme.id} -> ${theme.id} (${theme.window === 'light' ? 'dark' : 'light'})`)
+    }
+  }
+
+  expect(THEMES.filter(theme => ['monsoon', 'marigold', 'himalaya'].includes(theme.id)).length).toBe(3)
 })
