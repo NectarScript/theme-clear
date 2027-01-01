@@ -1,6 +1,6 @@
 {
   "name": "theme-clear",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "theme-examples' animated backdrops with no frosted-glass blur, and one theme choice shared by every project and session (default Snow Pines). /custom-theme picks; '<name> session' or 'off session' for this session only.",
   "author": {
     "name": "NectarScript"
