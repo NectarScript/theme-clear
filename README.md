@@ -1,5 +1,9 @@
 # theme-clear
 
+[![CI](https://github.com/NectarScript/theme-clear/actions/workflows/ci.yml/badge.svg)](https://github.com/NectarScript/theme-clear/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/NectarScript/theme-clear)](https://github.com/NectarScript/theme-clear/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 **Animated wallpapers for the Claude Code desktop app: clear backgrounds, with one theme shared by every chat.**
 
 <table>
@@ -111,6 +115,8 @@ theme-clear sends nothing anywhere. It stores the name of your chosen theme, the
 claude plugin validate .
 claude plugin test .
 ```
+
+CI runs both on every push. See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 The scenes live in `hooks/scenes/`, the theme table (including each theme's glass) in `hooks/themes.ts`, and the commands and choice logic in `hooks/register.tsx`.
 

@@ -1,5 +1,13 @@
 {
   "name": "theme-clear",
-  "owner": { "name": "NectarScript" },
-  "plugins": [{ "name": "theme-clear", "source": "./" }]
+  "description": "Clear, animated wallpaper themes for the Claude Code desktop app: no blur, one theme across every chat.",
+  "owner": {
+    "name": "NectarScript"
+  },
+  "plugins": [
+    {
+      "name": "theme-clear",
+      "source": "./"
+    }
+  ]
 }

@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to theme-clear are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2027-01-01
+
+First release. theme-clear is a modified copy of Anthropic's [theme-examples](https://github.com/anthropics/claude-plugins-official) v0.6.0.
+
+### Added
+
+- **One global theme:** a single choice shared by every project and session, stored under one key instead of one per project.
+- **Snow Pines by default** when no theme has been chosen yet.
+- **Live switching:** open chats re-check the shared choice every 3 seconds and switch within a few seconds, without waiting for their next message.
+- `/custom-theme <name> all` as an explicit way to apply a theme everywhere (`project` still works too).
+- A fresh picker card at the end of the chat on every `/custom-theme` run. Only the newest card draws.
+- `tests/card.test.tsx`, run with `claude plugin test .`.
+- CI that runs `claude plugin validate` and `claude plugin test` on every push.
+- A plugin icon, a marketplace file for one-line install, app screenshots and animated scene previews in the README.
+
+### Changed
+
+- **Clear wallpaper:** the glass over every scene and the fireworks is now `blur: 0` and `opacity: 0`. Each theme's tint value is kept.
+- Renamed the plugin from `theme-examples` to `theme-clear`.
+- Apply and clear messages now say other open chats switch "within a few seconds".
+
+### Removed
+
+- `hooks/project-key.ts` (per-project detection through git worktrees), which a global choice doesn't need.
+
+### Fixed
+
+- `/custom-theme` now shows its card again after the first run. Before, the card reused its old position far up the chat, or in a rewound part of it.
+
+[0.1.0]: https://github.com/NectarScript/theme-clear/releases/tag/v0.1.0
